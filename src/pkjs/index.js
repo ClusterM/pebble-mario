@@ -152,6 +152,59 @@ const requestBatteryLevel = () => {
   xhr.send(null);
 };
 
+const sendWatchBatteryLevel = battery_state => {
+  const API_KEY = '...your API key...';
+  const BASE_URL = 'https://...your base URL.../api/states/';
+  
+  try {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', BASE_URL + 'sensor.pebble_battery', true);
+    xhr.setRequestHeader('Authorization', 'Bearer ' + API_KEY);
+    xhr.setRequestHeader('Content-Type', 'application/json');
+    xhr.send(JSON.stringify({ state: battery_state.watch_battery, attributes: { device_class: 'battery', unit_of_measurement: '%', friendly_name: 'Pebble battery' } }));
+    xhr.onload = () => {
+      console.log(`Battery level response: ${xhr.responseText}`);
+    };
+    xhr.onerror = error => {
+      console.warn(`Battery level request error: ${xhr.status} ${xhr.statusText}`);
+    };
+  } catch (error) {
+    console.error(`Error sending battery state: ${error}`);
+  }
+
+  try {
+    const xhr2 = new XMLHttpRequest();
+    xhr2.open('POST', BASE_URL + 'binary_sensor.pebble_is_charging', true);
+    xhr2.setRequestHeader('Authorization', 'Bearer ' + API_KEY);
+    xhr2.setRequestHeader('Content-Type', 'application/json');
+    xhr2.send(JSON.stringify({ state: battery_state.watch_is_charging != 0 ? 'on' : 'off', attributes: { device_class: 'battery_charging', friendly_name: 'Pebble is charging' } }));
+    xhr2.onload = () => {
+      console.log(`Is charging response: ${xhr2.responseText}`);
+    };
+    xhr2.onerror = error => {
+      console.warn(`Is charging request error: ${xhr2.status} ${xhr2.statusText}`);
+    };
+  } catch (error) {
+    console.error(`Error sending charging state: ${error}`);
+  }
+
+  try {
+    const xhr3 = new XMLHttpRequest();
+    xhr3.open('POST', BASE_URL + 'binary_sensor.pebble_is_plugged', true);
+    xhr3.setRequestHeader('Authorization', 'Bearer ' + API_KEY);
+    xhr3.setRequestHeader('Content-Type', 'application/json');
+    xhr3.send(JSON.stringify({ state: battery_state.watch_is_plugged != 0 ? 'on' : 'off', attributes: { device_class: 'plug', friendly_name: 'Pebble is plugged' } }));
+    xhr3.onload = () => {
+      console.log(`Is plugged response: ${xhr3.responseText}`);
+    };
+    xhr3.onerror = error => {
+      console.warn(`Is plugged request error: ${xhr3.status} ${xhr3.statusText}`);
+    };
+  } catch (error) {
+    console.error(`Error sending plugged state: ${error}`);
+  }
+};
+
 Pebble.addEventListener('ready', () => {
   loadStoredOptions();
 });
@@ -173,5 +226,8 @@ Pebble.addEventListener('appmessage', event => {
   }
   if ('battery_request' in payload) {
     setTimeout(requestBatteryLevel, 1000);
+  }
+  if ('watch_battery' in payload) {
+    sendWatchBatteryLevel(payload);
   }
 });

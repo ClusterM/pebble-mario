@@ -128,6 +128,9 @@ static char digits[10][15] = {{1,1,1,1,0,1,1,0,1,1,0,1,1,1,1},{0,0,1,0,0,1,0,0,1
 #define ID_LEFT_INFO_MODE 13
 #define MSG_VIBE_HOUR 14
 #define MSG_CHARACTER 15
+#define MSG_WATCH_BATTERY 16
+#define MSG_WATCH_IS_CHARGING 17
+#define MSG_WATCH_IS_PLUGGED 18
 #ifdef DEMO
   #define MARIO_TIME_UNIT SECOND_UNIT
 #else
@@ -449,6 +452,16 @@ void battery_update_callback(Layer *layer, GContext *ctx)
 void handle_battery(BatteryChargeState charge_state)
 {
   layer_mark_dirty(battery_layer);
+  // Send status to Home Assistant
+  DictionaryIterator *iter;
+  app_message_outbox_begin(&iter);
+  Tuplet tupleLevel = TupletInteger(MSG_WATCH_BATTERY, charge_state.charge_percent);
+  dict_write_tuplet(iter, &tupleLevel);
+  Tuplet tupleIsCharging = TupletInteger(MSG_WATCH_IS_CHARGING, charge_state.is_charging);
+  dict_write_tuplet(iter, &tupleIsCharging);
+  Tuplet tupleIsPlugged = TupletInteger(MSG_WATCH_IS_PLUGGED, charge_state.is_plugged);
+  dict_write_tuplet(iter, &tupleIsPlugged);
+  app_message_outbox_send();
 }
 
 void update_character()

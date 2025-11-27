@@ -19,12 +19,14 @@
             "config_show_no_phone": 0,
             "config_show_phone_battery": 6,
             "config_show_weather": 8,
-            "config_temperature_units": 999,
             "config_vibe": 2,
             "config_vibe_hour": 14,
             "weather_icon_id": 10,
             "weather_request": 12,
-            "weather_temperature": 11
+            "weather_temperature": 11,
+            "watch_battery": 16,
+            "watch_is_charging": 17,
+            "watch_is_plugged": 18
         },
         "projectType": "native",
         "resources": {
