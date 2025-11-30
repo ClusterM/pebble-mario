@@ -330,7 +330,7 @@ void ground_update_callback(Layer *layer, GContext *ctx)
 void bluetooth_connection_callback(bool connected)
 {
   if (config_vibe && !connected) {  
-    static const uint32_t const segments[] = { 100, 200, 100, 200, 100 };
+    static const uint32_t segments[] = { 100, 200, 100, 200, 100 };
     VibePattern pat = {
       .durations = segments,
       .num_segments = ARRAY_LENGTH(segments),
@@ -868,7 +868,7 @@ void handle_deinit()
   accel_tap_service_unsubscribe();
 }
 
-void mario_down_animation_stopped(Animation *animation, void *data)
+void mario_down_animation_stopped(Animation *animation, bool finished, void *data)
 {
   mario_is_down = 1;
   layer_mark_dirty(mario_layer);
@@ -880,7 +880,7 @@ void mario_jump_animation_started(Animation *animation, void *data)
   layer_mark_dirty(mario_layer);
 }
 
-void mario_jump_animation_stopped(Animation *animation, void *data)
+void mario_jump_animation_stopped(Animation *animation, bool finished, void *data)
 {
   if (mario_animation_end)
     property_animation_destroy(mario_animation_end);
@@ -891,13 +891,13 @@ void mario_jump_animation_stopped(Animation *animation, void *data)
   animation_set_duration((Animation *)mario_animation_end, MARIO_JUMP_DURATION);
   animation_set_curve((Animation *)mario_animation_end, AnimationCurveEaseIn);
   animation_set_handlers((Animation *)mario_animation_end, (AnimationHandlers){
-    .stopped = (AnimationStoppedHandler)mario_down_animation_stopped
+    .stopped = mario_down_animation_stopped
   }, 0);
 
   animation_schedule((Animation *)mario_animation_end);
 }
 
-void clock_animation_slide_away_stopped(Animation *animation, void *data)
+void clock_animation_slide_away_stopped(Animation *animation, bool finished, void *data)
 {
   layer_set_frame((Layer *)time_layer, time_down_rect);
   strcpy(hour_text_visible, hour_text);
@@ -925,12 +925,12 @@ void block_up_animation_started(Animation *animation, void *data)
   animation_set_duration((Animation *)hour_animation_slide_away, CLOCK_ANIMATION_DURATION);
   animation_set_curve((Animation *)hour_animation_slide_away, AnimationCurveLinear);
   animation_set_handlers((Animation *)hour_animation_slide_away, (AnimationHandlers){
-    .stopped = (AnimationStoppedHandler)clock_animation_slide_away_stopped
+    .stopped = clock_animation_slide_away_stopped
   }, 0);
   animation_schedule((Animation *)hour_animation_slide_away);
 }
 
-void block_up_animation_stopped(Animation *animation, void *data)
+void block_up_animation_stopped(Animation *animation, bool finished, void *data)
 {
   if (block_animation_end)
     property_animation_destroy(block_animation_end);
@@ -963,8 +963,8 @@ void handle_tick(struct tm *tick_time, TimeUnits units_changed)
   animation_set_duration((Animation *)mario_animation_beg, MARIO_JUMP_DURATION);
   animation_set_curve((Animation *)mario_animation_beg, AnimationCurveEaseOut);
   animation_set_handlers((Animation *)mario_animation_beg, (AnimationHandlers){
-    .started = (AnimationStartedHandler)mario_jump_animation_started,
-    .stopped = (AnimationStoppedHandler)mario_jump_animation_stopped
+    .started = mario_jump_animation_started,
+    .stopped = mario_jump_animation_stopped
   }, 0);
 
   if (block_animation_beg)
@@ -981,8 +981,8 @@ void handle_tick(struct tm *tick_time, TimeUnits units_changed)
 #endif
   animation_set_curve((Animation *)block_animation_beg, AnimationCurveEaseOut);
   animation_set_handlers((Animation *)block_animation_beg, (AnimationHandlers){
-    .started = (AnimationStartedHandler)block_up_animation_started,
-    .stopped = (AnimationStoppedHandler)block_up_animation_stopped
+    .started = block_up_animation_started,
+    .stopped = block_up_animation_stopped
   }, 0);
   
 #ifdef DEMO
@@ -1025,7 +1025,7 @@ void handle_tick(struct tm *tick_time, TimeUnits units_changed)
     update_character(); // for 1st April
     if (config_vibe_hour)
     {
-      static const uint32_t const segments[] = { 50, 100, 50, 100, 50, 100, 50, 100, 50 };
+      static const uint32_t segments[] = { 50, 100, 50, 100, 50, 100, 50, 100, 50 };
       VibePattern pat = {
         .durations = segments,
         .num_segments = ARRAY_LENGTH(segments),
